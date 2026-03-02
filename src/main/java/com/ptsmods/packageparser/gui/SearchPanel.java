@@ -3,6 +3,7 @@ package com.ptsmods.packageparser.gui;
 import com.ptsmods.packageparser.PackageParser;
 import com.ptsmods.packageparser.discord.misc.Message;
 import com.ptsmods.packageparser.discord.server.Server;
+import org.jetbrains.annotations.NotNull;
 
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
@@ -47,6 +48,13 @@ public class SearchPanel extends JPanel {
         resultsCountLabel.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 16));
         updateResultsCount(resultsCountLabel, results.size());
         add(resultsCountLabel, new GridBagConstraints(1, 0, 1, 1, 0, 0, GridBagConstraints.CENTER, GridBagConstraints.NONE, new Insets(-10, 4, 0, 0), 0, 0));
+        JComboBox<String> sortDDM = getJComboBox(results, resultsPane);
+        add(sortDDM, new GridBagConstraints(2, 0, 1, 1, 0, 0, GridBagConstraints.CENTER, GridBagConstraints.NONE, new Insets(0, 4, 0, 0), 0, 0));
+        insertResults(results, resultsPane);
+        add(resultsScroll, new GridBagConstraints(0, 1, 3, 1, 1, 1, GridBagConstraints.PAGE_END, GridBagConstraints.BOTH, new Insets(0, 0, 0, 0), 0, 0));
+    }
+
+    private @NotNull JComboBox<String> getJComboBox(List<Message> results, MessagesPane resultsPane) {
         JComboBox<String> sortDDM = new JComboBox<>(new String[] {"Timestamp - ascending", "Timestamp - descending", "Server (id)", "Server (name)"});
         sortDDM.addActionListener(e -> {
             int i = sortDDM.getSelectedIndex();
@@ -67,9 +75,7 @@ public class SearchPanel extends JPanel {
             insertResults(results, resultsPane);
         });
         sortDDM.setToolTipText("Sort by");
-        add(sortDDM, new GridBagConstraints(2, 0, 1, 1, 0, 0, GridBagConstraints.CENTER, GridBagConstraints.NONE, new Insets(0, 4, 0, 0), 0, 0));
-        insertResults(results, resultsPane);
-        add(resultsScroll, new GridBagConstraints(0, 1, 3, 1, 1, 1, GridBagConstraints.PAGE_END, GridBagConstraints.BOTH, new Insets(0, 0, 0, 0), 0, 0));
+        return sortDDM;
     }
 
     private void updateResultsCount(JLabel label, int count) {
