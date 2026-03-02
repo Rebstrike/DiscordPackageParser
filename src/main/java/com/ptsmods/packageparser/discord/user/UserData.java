@@ -19,6 +19,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 // Class used to parse json data from api.
 public class UserData {
@@ -36,13 +38,14 @@ public class UserData {
     public int code; // for errors
     private transient BufferedImage avatarImg = null; // Transient so Gson ignores it, causes illegal reflective operations otherwise.
 
+    public static final Logger LOGGER = Logger.getLogger(UserData.class.getName());
+
     static {
         if (cacheFile.exists())
             try {
                 dataCache.putAll(gson.fromJson(String.join("\n", Files.readAllLines(cacheFile.toPath())), new TypeToken<Map<Long, UserData>>(){}.getType()));
             } catch (Exception e) {
-                System.err.println("Could not read userdata cache.");
-                e.printStackTrace();
+                LOGGER.log(Level.WARNING, "Could not read JSON from " + cacheFile.getAbsolutePath(), e);
             }
     }
 
@@ -64,7 +67,7 @@ public class UserData {
             try {
                 return avatarImg = ImageIO.read(new URL(avatar == null ? "https://cdn.discordapp.com/embed/avatars/" + (Integer.parseInt(discriminator) % 5) + ".png" : "https://cdn.discordapp.com/avatars/" + id + "/" + avatar));
             } catch (IOException e) {
-                e.printStackTrace();
+               LOGGER.log(Level.WARNING, "Could not get avatar image", e);
                 return null;
             }
         }) : CompletableFuture.completedFuture(avatarImg);
@@ -88,15 +91,14 @@ public class UserData {
                                 writer.print(gson.toJson(dataCache));
                                 writer.flush();
                             } catch (IOException e) {
-                                System.err.println("Could not save userdata cache file.");
-                                e.printStackTrace();
+                                LOGGER.log(Level.WARNING, "Could not write JSON to " + cacheFile.getAbsolutePath(), e);
                             }
                         }
                     });
                     return data;
                 }
             } catch (IOException | InterruptedException e) {
-                e.printStackTrace();
+                LOGGER.log(Level.WARNING, "Could not get avatar image", e);
                 return null;
             }
         }, executor));

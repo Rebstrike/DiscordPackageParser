@@ -14,8 +14,11 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class ConnectionPane extends Component {
+    public static final Logger LOGGER = Logger.getAnonymousLogger();
     private final Connection connection;
     private final ConnectionType type;
     private final String value;
@@ -34,7 +37,7 @@ public class ConnectionPane extends Component {
                     try {
                         Desktop.getDesktop().browse(new URL(url).toURI());
                     } catch (IOException | URISyntaxException ex) {
-                        ex.printStackTrace();
+                        LOGGER.log(Level.SEVERE, "Could not parse URL", ex);
                     }
                 }
             });
@@ -96,7 +99,7 @@ public class ConnectionPane extends Component {
             try {
                 image = ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/connectionIcons/" + name() + ".png")));
             } catch (IOException e) {
-                e.printStackTrace();
+                LOGGER.log(Level.SEVERE, "Could not load image", e);
             }
             this.image = image;
         }

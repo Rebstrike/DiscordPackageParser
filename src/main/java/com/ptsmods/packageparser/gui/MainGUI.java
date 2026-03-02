@@ -13,11 +13,16 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Objects;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.stream.Collectors;
+
+import static java.util.logging.Logger.getAnonymousLogger;
 
 public class MainGUI extends JFrame {
     private static final Parser textParser = Parser.builder().build();
     private static final HtmlRenderer renderer = HtmlRenderer.builder().build();
+    public static final Logger LOGGER = getAnonymousLogger();
     private final JPanel mainPanel = new JPanel();
     private final JTabbedPane tabs = new JTabbedPane();
     private final JProgressBar splashProgress = new JProgressBar();
@@ -35,8 +40,7 @@ public class MainGUI extends JFrame {
         try {
             setIconImage(ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/icon.png"))));
         } catch (IOException e) {
-            System.err.println("Could not read icon image.");
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Failed to load icon image", e);
         }
         setVisible(true);
 //        setResizable(false);
@@ -87,7 +91,7 @@ public class MainGUI extends JFrame {
                 try {
                     Desktop.getDesktop().browse(e.getURL().toURI());
                 } catch (IOException | URISyntaxException ex) {
-                    ex.printStackTrace();
+                    LOGGER.log(Level.SEVERE, "Failed to open URL", ex);
                 }
         };
     }

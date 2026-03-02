@@ -2,8 +2,6 @@ package com.ptsmods.packageparser;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-//import com.opencsv.CSVReader;
-//import com.opencsv.exceptions.CsvException;
 import com.opencsv.CSVReader;
 import com.ptsmods.packageparser.discord.misc.*;
 import com.ptsmods.packageparser.discord.server.Channel;
@@ -12,7 +10,6 @@ import com.ptsmods.packageparser.discord.user.Relationship;
 import com.ptsmods.packageparser.discord.user.User;
 import com.ptsmods.packageparser.discord.usersettings.*;
 import com.ptsmods.packageparser.gui.MainGUI;
-//import com.ptsmods.packageparser.Pair;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -29,12 +26,17 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.List;
+import java.util.Queue;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+
+import static java.util.logging.Logger.getAnonymousLogger;
 
 public class PackageParser {
     public static final BufferedImage channelIcon, channelIconSelected, serverIcon, serverIconSelected;
@@ -43,6 +45,7 @@ public class PackageParser {
         t.setUncaughtExceptionHandler((thread, throwable) -> showError(throwable));
         return t;
     });
+    public static final Logger LOGGER = Logger.getAnonymousLogger();
     private static File pckg = new File("package.zip");
     private static ZipFile zip;
     private static final Map<DataType, List<ZipEntry>> entries = new HashMap<>();
@@ -92,8 +95,7 @@ public class PackageParser {
         try {
             frame.setIconImage(ImageIO.read(Objects.requireNonNull(PackageParser.class.getResourceAsStream("/icon.png"))));
         } catch (IOException e) {
-            System.err.println("Could not read icon image.");
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Could not load icon image", e);
         }
 
         JPanel content = new JPanel();
@@ -125,7 +127,7 @@ public class PackageParser {
             try {
                 Desktop.getDesktop().browse(new URL("https://github.com/PlanetTeamSpeakk/DiscordPackageParser/issues/new").toURI());
             } catch (IOException | URISyntaxException e) {
-                e.printStackTrace();
+                LOGGER.log(Level.WARNING, "Could not open URL", e);
             }
         });
         content.add(button, new GridBagConstraints(0, 2, 1, 1, 0, 1, GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(0, 100, 0, 100), 0, 0));
@@ -141,8 +143,7 @@ public class PackageParser {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
             SwingUtilities.updateComponentTreeUI(gui);
         } catch (ClassNotFoundException | InstantiationException | IllegalAccessException | UnsupportedLookAndFeelException e) {
-            System.out.println("Could not find system and/or set look and feel class.");
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Could not load UI", e);
         }
         gui.setVisible(true);
         if (Integer.parseInt(System.getProperty("java.version").substring(0, System.getProperty("java.version").indexOf('.'))) < 11) {
@@ -234,7 +235,7 @@ public class PackageParser {
                                 }
                                 updateProgress();
                             } catch (Exception e) {
-                                e.printStackTrace();
+                                LOGGER.log(Level.WARNING, "Could not parse " + entry.getName(), e);
                             }
                         });
                 messages.addAll(messageQueue);
@@ -313,8 +314,7 @@ public class PackageParser {
                         try {
                             avatar = ImageIO.read(new URL(user.getAvatarURL()));
                         } catch (IOException e) {
-                            System.err.println("Could not read default avatar image.");
-                            e.printStackTrace();
+                            LOGGER.log(Level.WARNING, "Could not load avatar URL", e);
                         }
                     }
                 }
@@ -325,8 +325,7 @@ public class PackageParser {
                 try {
                     avatar = ImageIO.read(avatarStream);
                 } catch (IOException e) {
-                    System.err.println("Could not read avatar image from package.");
-                    e.printStackTrace();
+                    LOGGER.log(Level.WARNING, "Could not load avatar image", e);
                 }
             updateProgress();
         }, executor)).thenAccept(v -> {
@@ -406,8 +405,7 @@ public class PackageParser {
             try {
                 return new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX").parse(s);
             } catch (ParseException e0) {
-                System.err.println("Error parsing " + s);
-                e0.printStackTrace();
+                LOGGER.log(Level.WARNING, "Could not parse date " + s, e0);
                 return new Date();
             }
         }
@@ -417,8 +415,7 @@ public class PackageParser {
         try {
             return zip.getInputStream(entry);
         } catch (IOException e) {
-            System.err.println("Could not get stream for entry " + entry.getName());
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Could not open zip entry " + entry.getName(), e);
             return null;
         }
     }

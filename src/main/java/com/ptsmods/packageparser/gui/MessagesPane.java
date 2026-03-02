@@ -9,6 +9,9 @@ import javax.swing.text.html.HTMLDocument;
 import javax.swing.text.html.HTMLEditorKit;
 import java.awt.event.MouseEvent;
 import java.util.function.Function;
+import java.util.logging.Level;
+
+import static java.util.logging.Logger.getAnonymousLogger;
 
 public class MessagesPane extends JTextPane {
     private final boolean showTooltips;
@@ -33,7 +36,7 @@ public class MessagesPane extends JTextPane {
             try {
                 s = doc.getText(0, viewToModel(event.getPoint()));
             } catch (BadLocationException e) {
-                e.printStackTrace();
+                getAnonymousLogger().log(Level.WARNING, "Could not get HTML content", e);
             }
             Message msg = messageGetter == null ? null : messageGetter.apply((int) (s.chars().filter(i -> i == '\n').count() - 1));
             return msg != null ? msg.getChannel().getServer() != null ? "<html><b>Server:</b> " + msg.getChannel().getServer().getName() + "<br><b>Channel:</b> #" + msg.getChannel().getName() + "</html>" : "<html>" + msg.getChannel().getName() + "</html>" : null;
