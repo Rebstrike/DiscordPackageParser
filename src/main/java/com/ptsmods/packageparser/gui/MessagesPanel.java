@@ -27,7 +27,7 @@ public class MessagesPanel extends JPanel {
         java.util.List<Server> servers = PackageParser.getServers();
         List<ServerFolder> serverFolders = PackageParser.getUser().getSettings().getGuildFolders();
         for (int i = 0; i < servers.size(); i++)
-            if (serverFolders.size() > 0 && serverFolders.get(0).getServers().size() > 0 && serverFolders.get(0).getServers().get(0).getId() == servers.get(i).getId()) {
+            if (!serverFolders.isEmpty() && !serverFolders.get(0).getServers().isEmpty() && serverFolders.get(0).getServers().get(0).getId() == servers.get(i).getId()) {
                 ServerFolder folder = serverFolders.remove(0);
                 serversNode.add(createNode(folder));
                 i += folder.getServers().size() - 1;
