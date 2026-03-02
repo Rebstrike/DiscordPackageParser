@@ -12,6 +12,7 @@ import com.ptsmods.packageparser.discord.user.Relationship;
 import com.ptsmods.packageparser.discord.user.User;
 import com.ptsmods.packageparser.discord.usersettings.*;
 import com.ptsmods.packageparser.gui.MainGUI;
+import org.jetbrains.annotations.NotNull;
 //import com.ptsmods.packageparser.Pair;
 
 import javax.imageio.ImageIO;
@@ -117,6 +118,14 @@ public class PackageParser {
             error.printStackTrace(writer);
             writer.flush();
         }
+        JButton button = createButton(out);
+        content.add(button, new GridBagConstraints(0, 2, 1, 1, 0, 1, GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(0, 100, 0, 100), 0, 0));
+
+        frame.add(content);
+        frame.setVisible(true);
+    }
+
+    private static @NotNull JButton createButton(ByteArrayOutputStream out) {
         String stacktrace = out.toString();
 
         JButton button = new JButton("Click here to copy the stacktrace and report it!");
@@ -128,10 +137,7 @@ public class PackageParser {
                 e.printStackTrace();
             }
         });
-        content.add(button, new GridBagConstraints(0, 2, 1, 1, 0, 1, GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(0, 100, 0, 100), 0, 0));
-
-        frame.add(content);
-        frame.setVisible(true);
+        return button;
     }
 
     @SuppressWarnings("unchecked")
